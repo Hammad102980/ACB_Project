@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty – Placements</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+  <style>
+    /* Variables - Modern theme */
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --secondary: #1f2937;
+      --accent: #6366f1;
+      --light: #fafafa;
+      --gray: #6b7280;
+      --dark: #111827;
+      --success: #10b981;
+      --error: #ef4444;
+      --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 10px 15px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 20px 25px rgba(0, 0, 0, 0.12);
+      --transition: all 0.3s ease;
+      --gradient: linear-gradient(45deg, #3b82f6, #8b5cf6, #ec4899);
+    }
+
+    /* Reset */
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box;
+    }
+    
+    body { 
+      font-family: 'Manrope', sans-serif; 
+      color: var(--secondary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      width: 100%;
+      position: relative;
+    }
+
+    /* Aurora Dream Corner Whispers Background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: 
+        radial-gradient(ellipse 85% 65% at 8% 8%, rgba(175, 109, 255, 0.42), transparent 60%),
+        radial-gradient(ellipse 75% 60% at 75% 35%, rgba(255, 235, 170, 0.55), transparent 62%),
+        radial-gradient(ellipse 70% 60% at 15% 80%, rgba(255, 100, 180, 0.40), transparent 62%),
+        radial-gradient(ellipse 70% 60% at 92% 92%, rgba(120, 190, 255, 0.45), transparent 62%),
+        linear-gradient(180deg, #f7eaff 0%, #fde2ea 100%);
+    }
+
+    /* Particle Animation Canvas */
+    #particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Lora', serif;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--secondary);
+    }
+
+    /* Container */
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px; 
+    }
+
+    /* Header */
+    header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      animation: slideDown 0.5s ease forwards;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      transition: var(--transition);
+    }
+    
+    header.scrolled {
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    @keyframes slideDown {
+      from { transform: translateY(-100%); }
+      to { transform: translateY(0); }
+    }
+    
+    .logo { 
+      font-size: 1.8rem; 
+      font-weight: 800; 
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    
+    .logo i {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    
+    nav ul { 
+      list-style: none; 
+      display: flex; 
+      gap: 28px; 
+    }
+    
+    nav a { 
+      font-weight: 500; 
+      color: var(--secondary);
+      text-decoration: none;
+      position: relative;
+      padding: 6px 0;
+      transition: var(--transition);
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    nav a:hover { 
+      color: var(--primary); 
+      transform: scale(1.05);
+    }
+    
+    nav a:after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--primary);
+      transition: var(--transition);
+    }
+    
+    nav a:hover:after {
+      width: 100%;
+    }
+    
+    .auth { 
+      display: flex; 
+      gap: 12px; 
+    }
+    
+    .auth button {
+      padding: 10px 20px; 
+      border-radius: 8px; 
+      font-weight: 600; 
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: var(--transition);
+      border: none;
+      cursor: pointer;
+      font-family: 'Manrope', sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .sign-up { 
+      background: var(--primary); 
+      color: #fff; 
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .sign-up:hover { 
+      background: var(--primary-dark); 
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .auth button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--gradient);
+      transition: left 0.5s ease;
+      z-index: -1;
+    }
+
+    .auth button:hover::before {
+      left: 0;
+    }
+
+    /* Page Header with Parallax */
+    .page-header {
+      text-align: center;
+      padding: 100px 0 60px;
+      margin-bottom: 40px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+      backdrop-filter: blur(5px);
+    }
+    
+    .page-header h1 {
+      font-size: 2.8rem;
+      margin-bottom: 16px;
+      animation: fadeInUp 0.8s ease;
+    }
+    
+    .page-header p {
+      font-size: 1.2rem;
+      color: var(--gray);
+      max-width: 600px;
+      margin: 0 auto;
+      animation: fadeInUp 0.8s 0.2s ease both;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Form Styling */
+    .form-section {
+      margin-bottom: 30px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      animation: fadeIn 0.8s ease;
+    }
+    
+    .form-section input {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: 'Manrope', sans-serif;
+      transition: var(--transition);
+      background: rgba(255, 255, 255, 0.9);
+      margin: 8px 0;
+    }
+    
+    .form-section input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    
+    .form-section button {
+      padding: 12px 24px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'Manrope', sans-serif;
+      margin-top: 10px;
+    }
+    
+    .form-section button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Placements Grid */
+    .placements-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 30px;
+      margin-bottom: 60px;
+    }
+
+    /* Placement and Applicant Styling */
+    .placement {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      animation: fadeIn 0.6s ease both;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      position: relative;
+      transform-style: preserve-3d;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    
+    .placement:hover {
+      transform: translateY(-10px) rotateX(5deg) rotateY(5deg);
+      box-shadow: var(--shadow-lg), 0 0 20px rgba(59, 130, 246, 0.3);
+    }
+    
+    .placement h3 {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+      color: var(--secondary);
+    }
+    
+    .placement p {
+      color: var(--gray);
+      margin-bottom: 8px;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .applicant {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 10px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .applicant select {
+      padding: 6px 12px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      transition: var(--transition);
+    }
+    
+    .applicant select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+      outline: none;
+    }
+    
+    .applicant button {
+      padding: 6px 12px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    
+    .applicant button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    /* Delete Button */
+    .delete-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--error);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    
+    .delete-btn:hover {
+      background: #dc2626;
+      transform: scale(1.1);
+    }
+    
+    .placement.error {
+      animation: shake 0.3s ease;
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* Error Message */
+    #errorMessage {
+      text-align: center;
+      color: var(--error);
+      font-weight: 500;
+      margin: 20px 0;
+      display: none;
+      font-family: 'Manrope', sans-serif;
+    }
+
+    /* Footer */
+    footer {
+      background: rgba(17, 24, 39, 0.95);
+      color: #fff;
+      padding: 60px 0 30px;
+      margin-top: 60px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .footer-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+    
+    .footer-column h3 {
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+      color: #fff;
+      position: relative;
+      padding-bottom: 10px;
+      font-family: 'Lora', serif;
+    }
+    
+    .footer-column h3:after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 40px;
+      height: 3px;
+      background: var(--primary);
+    }
+    
+    .footer-column p {
+      color: #d1d5db;
+      margin-bottom: 20px;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .footer-links {
+      list-style: none;
+    }
+    
+    .footer-links li {
+      margin-bottom: 12px;
+    }
+    
+    .footer-links a {
+      color: #d1d5db;
+      text-decoration: none;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .footer-links a:hover {
+      color: var(--primary);
+      transform: translateX(5px);
+    }
+    
+    .social-links {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    
+    .social-links a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      transition: var(--transition);
+    }
+    
+    .social-links a:hover {
+      background: var(--primary);
+      transform: translateY(-3px);
+    }
+    
+    .footer-bottom {
+      text-align: center;
+      padding-top: 30px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: #9ca3af;
+      font-size: 0.9rem;
+      font-family: 'Manrope', sans-serif;
+    }
+
+    /* Responsive */
+    @media(max-width: 900px) {
+      .placement {
+        max-width: 600px;
+      }
+      
+      nav ul {
+        display: none;
+      }
+      
+      .page-header h1 {
+        font-size: 2.2rem;
+      }
+      
+      .placement:hover {
+        transform: translateY(-10px);
+      }
+    }
+    
+    @media(max-width: 600px) {
+      .placement {
+        max-width: 100%;
+      }
+      
+      .page-header {
+        padding: 80px 0 40px;
+      }
+      
+      .auth {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .form-section input {
+        min-width: 100%;
+      }
+      
+      .applicant {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles"></canvas>
+
+  <!-- Header -->
+  <header>
+    <a href="../index.html" class="logo"><i class="fas fa-code"></i>ACB</a>
+    <nav>
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="internships.html">Internships</a></li>
+        <li><a href="placements.html">Placements</a></li>
+        <li><a href="update-results.html">Update Results</a></li>
+      </ul>
+    </nav>
+    <div class="auth">
+      <button id="logoutBtn" class="sign-up">Logout</button>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <section class="page-header">
+    <div class="container">
+      <h1>Faculty – Placements</h1>
+      <p>Manage and review placement opportunities for students</p>
+    </div>
+  </section>
+
+  <!-- Form Section -->
+  <section class="container form-section">
+    <h2>Add New Placement</h2>
+    <form id="addPlacementForm">
+      <input type="text" id="company" placeholder="Company" required>
+      <input type="text" id="role" placeholder="Role" required>
+      <input type="text" id="location" placeholder="Location" required>
+      <input type="text" id="workType" placeholder="Type (Remote, On-site, Hybrid)" required>
+      <input type="text" id="duration" placeholder="Duration (e.g., Full-time)" required>
+      <input type="text" id="description" placeholder="Description" required>
+      <input type="text" id="skills" placeholder="Skills (comma-separated, e.g., Java, Python)" required>
+      <input type="text" id="stipend" placeholder="Salary (e.g., ₹20,00,000/annum)" required>
+      <input type="text" id="eligibility" placeholder="Eligibility" required>
+      <input type="date" id="deadline" required>
+      <input type="url" id="officialApplyLink" placeholder="Official Apply Link" required>
+      <button type="submit">Add Placement</button>
+    </form>
+  </section>
+
+  <!-- Manage Placements Section -->
+  <section class="container">
+    <h2>Manage Placements</h2>
+    <p id="errorMessage"></p>
+    <div id="placementsList" class="placements-grid"></div>
+  </section>
+
+  <!-- Footer -->
+   <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-column">
+          <h3>ACB</h3>
+          <p>Connecting talented developers with amazing opportunities around the world.</p>
+          <div class="social-links">
+            <a href="https://www.facebook.com"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://www.x.com"><i class="fab fa-x"></i></a>
+            <a href="https://www.linkedin.com"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://www.instagram.com"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+        <div class="footer-column">
+          <h3>Quick Links</h3>
+          <ul class="footer-links">
+            <li><a href="../index.html"><i class="fas fa-chevron-right"></i> Home</a></li>
+            <li><a href="../student/internships.html"><i class="fas fa-chevron-right"></i> Internships</a></li>
+            <li><a href="../student/placements.html"><i class="fas fa-chevron-right"></i> Placements</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Resources</h3>
+          <ul class="footer-links">
+            <li><a href="https://www.scribd.com/doc/36540419/HR-EMail-IDs-of-Top-500-Indian-Companies "><i class="fas fa-chevron-right"></i>HR mails</a></li>
+            <li><a href="https://www.udemy.com/course/mulesoft-interview-question-and-answers/?utm_source=bing&utm_medium=udemyads&utm_campaign=BG-Search_DSA_Beta_Prof_la.EN_cc.India&campaigntype=Search&portfolio=Bing-India&language=EN&product=Course&test=&audience=DSA&topic=&priority=Beta&utm_content=deal4584&utm_term=_._ag_1327112923136029_._ad__._kw_IT+en_._de_c_._dm__._pl__._ti_dat-2334744222699522%3Aloc-90_._li_116072_._pd__._&matchtype=b&msclkid=b84b17238320136919217fe5227af41e&couponCode=PMNVD2025"><i class="fas fa-chevron-right"></i> Interview Prep</a></li>
+            
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Contact Us</h3>
+          <ul class="footer-links">
+            <li><a href="https://www.navodayaengineering.edu.in"><i class="fas fa-map-marker-alt"></i> Navodaya Institute of Technology, Raichur</a></li>
+            <li><a href="tel:+917892521436"><i class="fas fa-phone"></i> +91 78925 24136</a></li>
+            <li><a href="mailto:hh8325645@gmail.com"><i class="fas fa-envelope"></i> hh8325645@gmail.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 ACB. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+  <script>
+    // Particle Animation
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particlesArray = [];
+    const numberOfParticles = 50;
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 5 + 1;
+        this.speedX = Math.random() * 0.5 - 0.25;
+        this.speedY = Math.random() * 0.5 - 0.25;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.size > 0.2) this.size -= 0.01;
+      }
+      draw() {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      for (let i = 0; i < numberOfParticles; i++) {
+        particlesArray.push(new Particle());
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particlesArray.length; i++) {
+        particlesArray[i].update();
+        particlesArray[i].draw();
+        if (particlesArray[i].size <= 0.2) {
+          particlesArray.splice(i, 1);
+          i--;
+          particlesArray.push(new Particle());
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    initParticles();
+    animateParticles();
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    // Sticky Header Shadow
+    window.addEventListener('scroll', () => {
+      const header = document.querySelector('header');
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+
+    // Parallax Effect for Page Header
+    window.addEventListener('scroll', () => {
+      const pageHeader = document.querySelector('.page-header');
+      const scrollPosition = window.scrollY;
+      pageHeader.style.backgroundPositionY = `${scrollPosition * 0.3}px`;
+    });
+
+    // Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyBFrToouJLIFqv0LhwdLWnW7Qd_Er4nXzs",
+      authDomain: "intership-tracker-129.firebaseapp.com",
+      projectId: "intership-tracker-129",
+      storageBucket: "intership-tracker-129.firebasestorage.app",
+      messagingSenderId: "516905520113",
+      appId: "1:516905520113:web:7f7b03bf09fe7cd4799250",
+      measurementId: "G-2B406K68Y9"
+    };
+
+    // Initialize Firebase
+    try {
+      firebase.initializeApp(firebaseConfig);
+    } catch (error) {
+      console.error("Firebase initialization failed:", error);
+      document.getElementById('errorMessage').textContent = "Failed to connect to the server. Please try again later.";
+      document.getElementById('errorMessage').style.display = 'block';
+    }
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      auth.signOut().then(() => {
+        window.location.href = "../index.html";
+      }).catch(error => {
+        console.error("Logout failed:", error);
+        document.getElementById('errorMessage').textContent = "Failed to logout. Please try again.";
+        document.getElementById('errorMessage').style.display = 'block';
+      });
+    });
+
+    // Auth & Role Check
+    auth.onAuthStateChanged(async user => {
+      if (!user) {
+        window.location.href = "../index.html";
+        return;
+      }
+      const userDoc = await db.collection("users").doc(user.uid).get();
+      if (!userDoc.exists || userDoc.data().role !== "faculty") {
+        alert("Access denied. Only faculty can view this page.");
+        window.location.href = "../index.html";
+      }
+    });
+
+    // Add Placement
+    document.getElementById("addPlacementForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const company = document.getElementById("company").value;
+      const role = document.getElementById("role").value;
+      const location = document.getElementById("location").value;
+      const workType = document.getElementById("workType").value;
+      const duration = document.getElementById("duration").value;
+      const description = document.getElementById("description").value;
+      const skills = document.getElementById("skills").value.split(',').map(skill => skill.trim());
+      const stipend = document.getElementById("stipend").value;
+      const eligibility = document.getElementById("eligibility").value;
+      const deadline = document.getElementById("deadline").value;
+      const officialApplyLink = document.getElementById("officialApplyLink").value;
+
+      if (!company || !role || !location || !workType || !duration || !description || !skills || !stipend || !eligibility || !deadline || !officialApplyLink) {
+        document.getElementById('errorMessage').textContent = "Please fill all fields";
+        document.getElementById('errorMessage').style.display = 'block';
+        return;
+      }
+
+      try {
+        await db.collection("opportunities").add({
+          type: "placement",
+          company,
+          role,
+          location,
+          workType,
+          duration,
+          description,
+          skills,
+          stipend,
+          eligibility,
+          deadline,
+          officialApplyLink,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        alert("Placement added successfully!");
+        e.target.reset();
+      } catch (error) {
+        console.error("Error adding placement:", error);
+        document.getElementById('errorMessage').textContent = "Failed to add placement. Please try again.";
+        document.getElementById('errorMessage').style.display = 'block';
+      }
+    });
+
+    // Render Placement Card
+    function renderPlacementCard(doc, container) {
+      const data = doc.data();
+      const deadlineDate = new Date(data.deadline);
+      const formattedDeadline = deadlineDate.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+      const today = new Date();
+      const timeDiff = deadlineDate.getTime() - today.getTime();
+      const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+      const isDeadlineClose = daysDiff <= 7;
+
+      const card = document.createElement('div');
+      card.className = 'placement';
+      card.innerHTML = `
+        <button class="delete-btn" data-id="${doc.id}"><i class="fas fa-trash"></i></button>
+        <h3>${data.company} – ${data.role}</h3>
+        <p><strong>Location:</strong> ${data.location}</p>
+        <p><strong>Type:</strong> ${data.workType || 'Not specified'}</p>
+        <p><strong>Duration:</strong> ${data.duration || 'Not specified'}</p>
+        <p><strong>Description:</strong> ${data.description || 'No description available'}</p>
+        ${data.skills ? `
+          <p><strong>Skills Required:</strong></p>
+          <ul>
+            ${data.skills.map(skill => `<li>${skill}</li>`).join('')}
+          </ul>
+        ` : ''}
+        <p><strong>Salary:</strong> ${data.stipend || 'Not specified'}</p>
+        <p><strong>Eligibility:</strong> ${data.eligibility || 'Not specified'}</p>
+        <p><strong>Deadline:</strong> <span class="${isDeadlineClose ? 'deadline-close' : ''}">${formattedDeadline}</span></p>
+        <p><strong>Apply Link:</strong> <a href="${data.officialApplyLink}" target="_blank">Apply Now</a></p>
+        <div class="applicants-list">
+          <strong>Applicants:</strong>
+          <div id="applicants-${doc.id}">Loading applicants...</div>
+        </div>
+      `;
+      container.appendChild(card);
+
+      // Load Applicants
+      db.collection("applications")
+        .where("opportunityId", "==", doc.id)
+        .onSnapshot(appSnapshot => {
+          const applicantsDiv = document.getElementById(`applicants-${doc.id}`);
+          applicantsDiv.innerHTML = "";
+          if (appSnapshot.empty) {
+            applicantsDiv.innerHTML = "<i>No applicants yet.</i>";
+            return;
+          }
+          appSnapshot.forEach(async appDoc => {
+            const appData = appDoc.data();
+            const studentDoc = await db.collection("users").doc(appData.studentId).get();
+            const studentName = studentDoc.exists ? studentDoc.data().email : "Unknown";
+            const appDiv = document.createElement("div");
+            appDiv.className = "applicant";
+            appDiv.innerHTML = `
+              ${studentName} - Status:
+              <select id="status-${appDoc.id}">
+                <option value="Applied" ${appData.status === "Applied" ? "selected" : ""}>Applied</option>
+                <option value="Shortlisted" ${appData.status === "Shortlisted" ? "selected" : ""}>Shortlisted</option>
+                <option value="Selected" ${appData.status === "Selected" ? "selected" : ""}>Selected</option>
+                <option value="Rejected" ${appData.status === "Rejected" ? "selected" : ""}>Rejected</option>
+              </select>
+              <button onclick="updateStatus('${appDoc.id}')">Update</button>
+            `;
+            applicantsDiv.appendChild(appDiv);
+          });
+        });
+    }
+
+    // Load Placements
+    db.collection("opportunities")
+      .where("type", "==", "placement")
+      .orderBy("createdAt", "desc")
+      .onSnapshot(snapshot => {
+        const placementsDiv = document.getElementById("placementsList");
+        placementsDiv.innerHTML = "";
+        snapshot.forEach(doc => {
+          renderPlacementCard(doc, placementsDiv);
+        });
+      }, error => {
+        console.error("Error fetching placements:", error);
+        document.getElementById('errorMessage').textContent = "Failed to load placements. Please try again.";
+        document.getElementById('errorMessage').style.display = 'block';
+      });
+
+    // Update Status
+    async function updateStatus(appId) {
+      try {
+        const select = document.getElementById(`status-${appId}`);
+        const newStatus = select.value;
+        await db.collection("applications").doc(appId).update({ status: newStatus });
+        alert("Status updated!");
+      } catch (error) {
+        console.error("Error updating status:", error);
+        document.getElementById('errorMessage').textContent = "Failed to update status. Please try again.";
+        document.getElementById('errorMessage').style.display = 'block';
+      }
+    }
+
+    // Delete Placement
+    document.addEventListener('click', async (e) => {
+      if (e.target.closest('.delete-btn')) {
+        const id = e.target.closest('.delete-btn').getAttribute('data-id');
+        try {
+          await db.collection("opportunities").doc(id).delete();
+          alert("Placement deleted successfully!");
+        } catch (error) {
+          console.error("Error deleting placement:", error);
+          e.target.closest('.placement').classList.add('error');
+          document.getElementById('errorMessage').textContent = "Failed to delete placement. Please try again.";
+          document.getElementById('errorMessage').style.display = 'block';
+          setTimeout(() => {
+            e.target.closest('.placement').classList.remove('error');
+            document.getElementById('errorMessage').style.display = 'none';
+          }, 2000);
+        }
+      }
+    });
+  </script>
+</body>
+</html>

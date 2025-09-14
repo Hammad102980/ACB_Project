@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty – Internships</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+  <style>
+    /* Variables - Modern theme */
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --secondary: #1f2937;
+      --accent: #6366f1;
+      --light: #fafafa;
+      --gray: #6b7280;
+      --dark: #111827;
+      --success: #10b981;
+      --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 10px 15px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 20px 25px rgba(0, 0, 0, 0.12);
+      --transition: all 0.3s ease;
+      --gradient: linear-gradient(45deg, #3b82f6, #8b5cf6, #ec4899);
+    }
+
+    /* Reset */
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box;
+    }
+    
+    body { 
+      font-family: 'Manrope', sans-serif; 
+      color: var(--secondary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      width: 100%;
+      position: relative;
+    }
+
+    /* Aurora Dream Corner Whispers Background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: 
+        radial-gradient(ellipse 85% 65% at 8% 8%, rgba(175, 109, 255, 0.42), transparent 60%),
+        radial-gradient(ellipse 75% 60% at 75% 35%, rgba(255, 235, 170, 0.55), transparent 62%),
+        radial-gradient(ellipse 70% 60% at 15% 80%, rgba(255, 100, 180, 0.40), transparent 62%),
+        radial-gradient(ellipse 70% 60% at 92% 92%, rgba(120, 190, 255, 0.45), transparent 62%),
+        linear-gradient(180deg, #f7eaff 0%, #fde2ea 100%);
+    }
+
+    /* Particle Animation Canvas */
+    #particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Lora', serif;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--secondary);
+    }
+
+    /* Container */
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px; 
+    }
+
+    /* Header */
+    header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      animation: slideDown 0.5s ease forwards;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      transition: var(--transition);
+    }
+    
+    header.scrolled {
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    @keyframes slideDown {
+      from { transform: translateY(-100%); }
+      to { transform: translateY(0); }
+    }
+    
+    .logo { 
+      font-size: 1.8rem; 
+      font-weight: 800; 
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    
+    .logo i {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    
+    nav ul { 
+      list-style: none; 
+      display: flex; 
+      gap: 28px; 
+    }
+    
+    nav a { 
+      font-weight: 500; 
+      color: var(--secondary);
+      text-decoration: none;
+      position: relative;
+      padding: 6px 0;
+      transition: var(--transition);
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    nav a:hover { 
+      color: var(--primary); 
+      transform: scale(1.05);
+    }
+    
+    nav a:after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--primary);
+      transition: var(--transition);
+    }
+    
+    nav a:hover:after {
+      width: 100%;
+    }
+    
+    .auth { 
+      display: flex; 
+      gap: 12px; 
+    }
+    
+    .auth button {
+      padding: 10px 20px; 
+      border-radius: 8px; 
+      font-weight: 600; 
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: var(--transition);
+      border: none;
+      cursor: pointer;
+      font-family: 'Manrope', sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .sign-up { 
+      background: var(--primary); 
+      color: #fff; 
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .sign-up:hover { 
+      background: var(--primary-dark); 
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .auth button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--gradient);
+      transition: left 0.5s ease;
+      z-index: -1;
+    }
+
+    .auth button:hover::before {
+      left: 0;
+    }
+
+    /* Page Header with Parallax */
+    .page-header {
+      text-align: center;
+      padding: 100px 0 60px;
+      margin-bottom: 40px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+      backdrop-filter: blur(5px);
+    }
+    
+    .page-header h1 {
+      font-size: 2.8rem;
+      margin-bottom: 16px;
+      animation: fadeInUp 0.8s ease;
+    }
+    
+    .page-header p {
+      font-size: 1.2rem;
+      color: var(--gray);
+      max-width: 600px;
+      margin: 0 auto;
+      animation: fadeInUp 0.8s 0.2s ease both;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+      gap: 20px;
+      animation: fadeIn 0.8s 0.4s ease both;
+    }
+    
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 400px;
+    }
+    
+    .search-box input {
+      width: 100%;
+      padding: 14px 20px 14px 45px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: 'Manrope', sans-serif;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+      background: rgba(255, 255, 255, 0.9);
+    }
+    
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    
+    .search-box i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray);
+      transition: var(--transition);
+    }
+    
+    .search-box input:focus + i {
+      color: var(--primary);
+    }
+    
+    .filter-options {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .filter-btn {
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-family: 'Manrope', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .filter-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Internships Grid */
+    .internships-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 30px;
+      margin-bottom: 60px;
+    }
+    
+    .internship-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      animation: fadeIn 0.6s ease both;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      position: relative;
+      transform-style: preserve-3d;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .internship-card:hover {
+      transform: translateY(-10px) rotateX(5deg) rotateY(5deg);
+      box-shadow: var(--shadow-lg), 0 0 20px rgba(59, 130, 246, 0.3);
+    }
+    
+    .internship-card:nth-child(1) { animation-delay: 0.1s; }
+    .internship-card:nth-child(2) { animation-delay: 0.2s; }
+    .internship-card:nth-child(3) { animation-delay: 0.3s; }
+    .internship-card:nth-child(4) { animation-delay: 0.4s; }
+    .internship-card:nth-child(5) { animation-delay: 0.5s; }
+    .internship-card:nth-child(6) { animation-delay: 0.6s; }
+    .internship-card:nth-child(7) { animation-delay: 0.7s; }
+    .internship-card:nth-child(8) { animation-delay: 0.8s; }
+    .internship-card:nth-child(9) { animation-delay: 0.9s; }
+    .internship-card:nth-child(10) { animation-delay: 1.0s; }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .internship-content {
+      padding: 24px;
+    }
+    
+    .internship-type {
+      display: inline-block;
+      padding: 6px 12px;
+      background: rgba(59, 130, 246, 0.1);
+      color: var(--primary);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      position: relative;
+      animation: glow 2s infinite ease-in-out;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    @keyframes glow {
+      0% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.3); }
+      50% { box-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
+      100% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.3); }
+    }
+    
+    .internship-title {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+      color: var(--secondary);
+      font-family: 'Lora', serif;
+    }
+    
+    .internship-desc {
+      color: var(--gray);
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .internship-details {
+      margin-bottom: 20px;
+    }
+    
+    .internship-details p {
+      margin-bottom: 10px;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .internship-details ul {
+      list-style: none;
+      padding-left: 20px;
+    }
+    
+    .internship-details ul li {
+      position: relative;
+      margin-bottom: 8px;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .internship-details ul li::before {
+      content: '•';
+      position: absolute;
+      left: -20px;
+      color: var(--primary);
+      font-size: 1.2rem;
+    }
+    
+    .internship-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+    
+    .internship-duration {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--gray);
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .internship-location {
+      color: var(--gray);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .internship-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .deadline {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #ef4444;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .apply-btn, .manage-item button {
+      padding: 10px 20px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .apply-btn:hover, .manage-item button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+    
+    .manage-item button {
+      background: #ef4444;
+    }
+    
+    .manage-item button:hover {
+      background: #dc2626;
+    }
+
+    /* Form Styling */
+    #addInternshipForm {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 30px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      animation: fadeIn 0.8s ease;
+    }
+    
+    #addInternshipForm input {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: 'Manrope', sans-serif;
+      transition: var(--transition);
+      background: rgba(255, 255, 255, 0.9);
+    }
+    
+    #addInternshipForm input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    
+    #addInternshipForm button {
+      padding: 12px 24px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    #addInternshipForm button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Footer */
+    footer {
+      background: rgba(17, 24, 39, 0.95);
+      color: #fff;
+      padding: 60px 0 30px;
+      margin-top: 60px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .footer-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+    
+    .footer-column h3 {
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+      color: #fff;
+      position: relative;
+      padding-bottom: 10px;
+      font-family: 'Lora', serif;
+    }
+    
+    .footer-column h3:after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 40px;
+      height: 3px;
+      background: var(--primary);
+    }
+    
+    .footer-column p {
+      color: #d1d5db;
+      margin-bottom: 20px;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .footer-links {
+      list-style: none;
+    }
+    
+    .footer-links li {
+      margin-bottom: 12px;
+    }
+    
+    .footer-links a {
+      color: #d1d5db;
+      text-decoration: none;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .footer-links a:hover {
+      color: var(--primary);
+      transform: translateX(5px);
+    }
+    
+    .social-links {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    
+    .social-links a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      color: край #fff;
+      transition: var(--transition);
+    }
+    
+    .social-links a:hover {
+      background: var(--primary);
+      transform: translateY(-3px);
+    }
+    
+    .footer-bottom {
+      text-align: center;
+      padding-top: 30px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: #9ca3af;
+      font-size: 0.9rem;
+      font-family: 'Manrope', sans-serif;
+    }
+
+    /* Responsive */
+    @media(max-width: 900px) {
+      .internship-card {
+        max-width: 600px;
+      }
+      
+      nav ul {
+        display: none;
+      }
+      
+      .page-header h1 {
+        font-size: 2.2rem;
+      }
+      
+      .internship-card:hover {
+        transform: translateY(-10px);
+      }
+    }
+    
+    @media(max-width: 600px) {
+      .internship-card {
+        max-width: 100%;
+      }
+      
+      .filter-options {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .page-header {
+        padding: 80px 0 40px;
+      }
+      
+      .auth {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .internship-meta {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      
+      #addInternshipForm {
+        flex-direction: column;
+      }
+      
+      #addInternshipForm input {
+        min-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles"></canvas>
+
+  <!-- Header -->
+  <header>
+    <a href="../index.html" class="logo"><i class="fas fa-code"></i>ACB</a>
+    <nav>
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="internships.html">Internships</a></li>
+        <li><a href="placements.html">Placements</a></li>
+        <li><a href="update-results.html">Update Results</a></li>
+      </ul>
+    </nav>
+    <div class="auth">
+      <button id="logoutBtn" class="sign-up">Logout</button>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <section class="page-header">
+    <div class="container">
+      <h1>Faculty – Internships</h1>
+      <p>Manage and review internship opportunities for students</p>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <section class="container">
+    <div class="filters">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search internships...">
+      </div>
+      
+      <div class="filter-options">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="Remote"><i class="fas fa-laptop-house"></i> Remote</button>
+        <button class="filter-btn" data-filter="On-site"><i class="fas fa-building"></i> On-site</button>
+        <button class="filter-btn" data-filter="Hybrid"><i class="fas fa-blender-phone"></i> Hybrid</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Manage Internships Section -->
+  <section class="container">
+    <h2>Manage Internships</h2>
+    <button class="apply-btn" onclick="loadSampleInternships()">Load Sample Internships</button>
+    <form id="addInternshipForm">
+      <input type="text" id="company" placeholder="Company" required>
+      <input type="text" id="role" placeholder="Role" required>
+      <input type="text" id="location" placeholder="Location" required>
+      <input type="text" id="type" placeholder="Type (Remote, On-site, Hybrid)" required>
+      <input type="text" id="duration" placeholder="Duration (e.g., 3 months)" required>
+      <input type="text" id="description" placeholder="Description" required>
+      <input type="text" id="skills" placeholder="Skills (comma-separated, e.g., HTML, CSS)" required>
+      <input type="text" id="stipend" placeholder="Stipend (e.g., ₹3,20,000/month)" required>
+      <input type="text" id="eligibility" placeholder="Eligibility" required>
+      <input type="date" id="deadline" required>
+      <input type="url" id="applyLink" placeholder="Official Apply Link" required>
+      <button type="submit">Add Internship</button>
+    </form>
+    <div id="manageList" class="internships-grid"></div>
+  </section>
+
+  <!-- Available Internships Section -->
+  <section class="container">
+    <h2>Available Internships</h2>
+    <div id="availableList" class="internships-grid"></div>
+  </section>
+
+  <!-- Footer -->
+   <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-column">
+          <h3>ACB</h3>
+          <p>Connecting talented developers with amazing opportunities around the world.</p>
+          <div class="social-links">
+            <a href="https://www.facebook.com"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://www.x.com"><i class="fab fa-x"></i></a>
+            <a href="https://www.linkedin.com"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://www.instagram.com"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+        <div class="footer-column">
+          <h3>Quick Links</h3>
+          <ul class="footer-links">
+            <li><a href="../index.html"><i class="fas fa-chevron-right"></i> Home</a></li>
+            <li><a href="../student/internships.html"><i class="fas fa-chevron-right"></i> Internships</a></li>
+            <li><a href="../student/placements.html"><i class="fas fa-chevron-right"></i> Placements</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Resources</h3>
+          <ul class="footer-links">
+            <li><a href="https://www.scribd.com/doc/36540419/HR-EMail-IDs-of-Top-500-Indian-Companies "><i class="fas fa-chevron-right"></i>HR mails</a></li>
+            <li><a href="https://www.udemy.com/course/mulesoft-interview-question-and-answers/?utm_source=bing&utm_medium=udemyads&utm_campaign=BG-Search_DSA_Beta_Prof_la.EN_cc.India&campaigntype=Search&portfolio=Bing-India&language=EN&product=Course&test=&audience=DSA&topic=&priority=Beta&utm_content=deal4584&utm_term=_._ag_1327112923136029_._ad__._kw_IT+en_._de_c_._dm__._pl__._ti_dat-2334744222699522%3Aloc-90_._li_116072_._pd__._&matchtype=b&msclkid=b84b17238320136919217fe5227af41e&couponCode=PMNVD2025"><i class="fas fa-chevron-right"></i> Interview Prep</a></li>
+            
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Contact Us</h3>
+          <ul class="footer-links">
+            <li><a href="https://www.navodayaengineering.edu.in"><i class="fas fa-map-marker-alt"></i> Navodaya Institute of Technology, Raichur</a></li>
+            <li><a href="tel:+917892521436"><i class="fas fa-phone"></i> +91 78925 24136</a></li>
+            <li><a href="mailto:hh8325645@gmail.com"><i class="fas fa-envelope"></i> hh8325645@gmail.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 ACB. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Particle Animation
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particlesArray = [];
+    const numberOfParticles = 50;
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 5 + 1;
+        this.speedX = Math.random() * 0.5 - 0.25;
+        this.speedY = Math.random() * 0.5 - 0.25;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.size > 0.2) this.size -= 0.01;
+      }
+      draw() {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      for (let i = 0; i < numberOfParticles; i++) {
+        particlesArray.push(new Particle());
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particlesArray.length; i++) {
+        particlesArray[i].update();
+        particlesArray[i].draw();
+        if (particlesArray[i].size <= 0.2) {
+          particlesArray.splice(i, 1);
+          i--;
+          particlesArray.push(new Particle());
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    initParticles();
+    animateParticles();
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    // Sticky Header Shadow
+    window.addEventListener('scroll', () => {
+      const header = document.querySelector('header');
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+
+    // Parallax Effect for Page Header
+    window.addEventListener('scroll', () => {
+      const pageHeader = document.querySelector('.page-header');
+      const scrollPosition = window.scrollY;
+      pageHeader.style.backgroundPositionY = `${scrollPosition * 0.3}px`;
+    });
+
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyBFrToouJLIFqv0LhwdLWnW7Qd_Er4nXzs",
+      authDomain: "intership-tracker-129.firebaseapp.com",
+      projectId: "intership-tracker-129",
+      storageBucket: "intership-tracker-129.firebasestorage.app",
+      messagingSenderId: "516905520113",
+      appId: "1:516905520113:web:7f7b03bf09fe7cd4799250",
+      measurementId: "G-2B406K68Y9"
+    };
+    
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // Logout function
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      auth.signOut().then(() => {
+        alert("Logged out successfully!");
+        window.location.href = "../index.html";
+      }).catch(err => {
+        console.error(err);
+        alert("Logout failed: " + err.message);
+      });
+    });
+
+    // Auth check
+    auth.onAuthStateChanged(user => {
+      if (!user) {
+        window.location.href = "../index.html"; // redirect if not logged in
+        return;
+      }
+    });
+
+    // Load Sample Internships
+    function loadSampleInternships() {
+      const samples = [
+        {
+          company: "Google",
+          role: "Frontend Developer Intern",
+          location: "Remote",
+          workType: "Remote",
+          duration: "3 months",
+          deadline: "2025-10-01",
+          officialApplyLink: "https://careers.google.com/jobs/results/",
+          description: "Join Google's Frontend team to build user-friendly interfaces for web applications used by millions.",
+          skills: ["HTML", "CSS", "JavaScript", "React", "TypeScript"],
+          stipend: "$4,000/month",
+          eligibility: "Pursuing a Bachelor's or Master's in Computer Science or related field."
+        },
+        {
+          company: "Microsoft",
+          role: "Software Engineering Intern",
+          location: "Hyderabad, India",
+          workType: "On-site",
+          duration: "6 months",
+          deadline: "2025-09-30",
+          officialApplyLink: "https://careers.microsoft.com/us/en",
+          description: "Work on cutting-edge software solutions for Microsoft's cloud and AI platforms.",
+          skills: ["C#", ".NET", "Azure", "Python"],
+          stipend: "₹80,000/month",
+          eligibility: "3rd or 4th year B.Tech/M.Tech students in CS/IT."
+        },
+        {
+          company: "Amazon",
+          role: "Cloud Intern",
+          location: "Bangalore, India",
+          workType: "On-site",
+          duration: "6 months",
+          deadline: "2025-10-05",
+          officialApplyLink: "https://www.amazon.jobs/en/",
+          description: "Contribute to AWS cloud infrastructure projects, focusing on scalability and reliability.",
+          skills: ["AWS", "Python", "Java", "Linux"],
+          stipend: "₹75,000/month",
+          eligibility: "B.Tech/M.Tech in Computer Science or equivalent."
+        },
+        {
+          company: "Meta",
+          role: "Backend Developer Intern",
+          location: "Remote",
+          workType: "Remote",
+          duration: "3 months",
+          deadline: "2025-10-10",
+          officialApplyLink: "https://www.meta.com/careers/",
+          description: "Develop scalable backend systems for Meta's social platforms.",
+          skills: ["Python", "Django", "GraphQL", "MySQL"],
+          stipend: "$3,500/month",
+          eligibility: "Undergraduate/Graduate students with backend development experience."
+        },
+        {
+          company: "Adobe",
+          role: "UI/UX Design Intern",
+          location: "Noida, India",
+          workType: "Hybrid",
+          duration: "4 months",
+          deadline: "2025-10-15",
+          officialApplyLink: "https://adobe.wd5.myworkdayjobs.com/en-US/external_experienced",
+          description: "Design intuitive user interfaces for Adobe's creative software suite.",
+          skills: ["Figma", "Adobe XD", "UI/UX Principles"],
+          stipend: "₹60,000/month",
+          eligibility: "Design or CS students with UI/UX portfolio."
+        },
+        {
+          company: "TCS",
+          role: "IT Developer Intern",
+          location: "Pune, India",
+          workType: "On-site",
+          duration: "6 months",
+          deadline: "2025-10-20",
+          officialApplyLink: "https://www.tcs.com/careers",
+          description: "Support enterprise IT solutions for TCS's global clients.",
+          skills: ["Java", "Spring Boot", "SQL", "Agile"],
+          stipend: "₹25,000/month",
+          eligibility: "B.Tech/BCA/MCA students in 2nd/3rd year."
+        },
+        {
+          company: "Infosys",
+          role: "Software Developer Intern",
+          location: "Bangalore, India",
+          workType: "Hybrid",
+          duration: "5 months",
+          deadline: "2025-10-25",
+          officialApplyLink: "https://www.infosys.com/careers.html",
+          description: "Develop software solutions for Infosys's fintech and enterprise projects.",
+          skills: ["Java", "Python", "REST APIs", "Angular"],
+          stipend: "₹30,000/month",
+          eligibility: "B.Tech/M.Tech in CS/IT or related fields."
+        },
+        {
+          company: "Tesla",
+          role: "AI Research Intern",
+          location: "Palo Alto, CA, USA",
+          workType: "On-site",
+          duration: "3 months",
+          deadline: "2025-11-01",
+          officialApplyLink: "https://www.tesla.com/careers",
+          description: "Research and develop AI models for Tesla's autonomous driving systems.",
+          skills: ["Python", "TensorFlow", "PyTorch", "Machine Learning"],
+          stipend: "$5,000/month",
+          eligibility: "Graduate students in AI/ML or related fields."
+        },
+        {
+          company: "Atlassian",
+          role: "Product Management Intern",
+          location: "Remote",
+          workType: "Remote",
+          duration: "4 months",
+          deadline: "2025-10-30",
+          officialApplyLink: "https://www.atlassian.com/company/careers",
+          description: "Collaborate on product roadmaps for Atlassian's collaboration tools like Jira and Confluence.",
+          skills: ["Product Management", "Agile", "Market Research"],
+          stipend: "$3,800/month",
+          eligibility: "MBA or CS students with interest in product management."
+        },
+        {
+          company: "IBM",
+          role: "Data Science Intern",
+          location: "Mumbai, India",
+          workType: "Hybrid",
+          duration: "6 months",
+          deadline: "2025-10-28",
+          officialApplyLink: "https://www.ibm.com/in-en/employment",
+          description: "Analyze large datasets to derive insights for IBM's enterprise clients.",
+          skills: ["Python", "R", "SQL", "Data Visualization"],
+          stipend: "₹50,000/month",
+          eligibility: "B.Tech/M.Tech in Data Science or Statistics."
+        },
+        {
+          company: "Salesforce",
+          role: "CRM Developer Intern",
+          location: "Hyderabad, India",
+          workType: "On-site",
+          duration: "5 months",
+          deadline: "2025-11-05",
+          officialApplyLink: "https://www.salesforce.com/company/careers/",
+          description: "Build custom solutions for Salesforce's CRM platform.",
+          skills: ["Apex", "Salesforce Platform", "JavaScript"],
+          stipend: "₹65,000/month",
+          eligibility: "B.Tech/M.Tech with CRM development interest."
+        },
+        {
+          company: "PayPal",
+          role: "Security Analyst Intern",
+          location: "Chennai, India",
+          workType: "Hybrid",
+          duration: "4 months",
+          deadline: "2025-11-10",
+          officialApplyLink: "https://careers.paypal.com/",
+          description: "Enhance security protocols for PayPal's payment systems.",
+          skills: ["Cybersecurity", "Python", "Network Security"],
+          stipend: "₹55,000/month",
+          eligibility: "B.Tech in CS/IT with cybersecurity focus."
+        },
+        {
+          company: "Oracle",
+          role: "Database Intern",
+          location: "Bangalore, India",
+          workType: "On-site",
+          duration: "6 months",
+          deadline: "2025-11-15",
+          officialApplyLink: "https://www.oracle.com/in/careers/",
+          description: "Optimize and manage Oracle's database systems for enterprise clients.",
+          skills: ["SQL", "PL/SQL", "Oracle Database"],
+          stipend: "₹45,000/month",
+          eligibility: "B.Tech/M.Tech in CS/IT."
+        },
+        {
+          company: "Spotify",
+          role: "Machine Learning Intern",
+          location: "Remote",
+          workType: "Remote",
+          duration: "3 months",
+          deadline: "2025-11-20",
+          officialApplyLink: "https://www.spotifyjobs.com/",
+          description: "Develop recommendation algorithms for Spotify's music platform.",
+          skills: ["Python", "Machine Learning", "Data Analysis"],
+          stipend: "$4,200/month",
+          eligibility: "Graduate students in ML or Data Science."
+        },
+        {
+          company: "Accenture",
+          role: "Cloud Consulting Intern",
+          location: "Gurgaon, India",
+          workType: "Hybrid",
+          duration: "5 months",
+          deadline: "2025-11-25",
+          officialApplyLink: "https://www.accenture.com/in-en/careers",
+          description: "Assist in cloud migration projects for Accenture's clients.",
+          skills: ["AWS", "Azure", "Cloud Architecture"],
+          stipend: "₹40,000/month",
+          eligibility: "B.Tech/M.Tech in CS/IT."
+        },
+        {
+          company: "Cisco",
+          role: "Network Engineering Intern",
+          location: "Bangalore, India",
+          workType: "On-site",
+          duration: "6 months",
+          deadline: "2025-11-30",
+          officialApplyLink: "https://jobs.cisco.com/",
+          description: "Support Cisco's networking infrastructure development.",
+          skills: ["Networking", "CCNA", "Python"],
+          stipend: "₹50,000/month",
+          eligibility: "B.Tech in CS/ECE."
+        },
+        {
+          company: "NVIDIA",
+          role: "AI Hardware Intern",
+          location: "Pune, India",
+          workType: "On-site",
+          duration: "4 months",
+          deadline: "2025-12-05",
+          officialApplyLink: "https://www.nvidia.com/en-in/about-nvidia/careers/",
+          description: "Work on hardware optimization for NVIDIA's AI GPUs.",
+          skills: ["C++", "CUDA", "Hardware Design"],
+          stipend: "₹60,000/month",
+          eligibility: "B.Tech/M.Tech in ECE/CS."
+        }
+      ];
+
+      samples.forEach(async internship => {
+        await db.collection("opportunities").add({
+          type: "internship",
+          ...internship
+        });
+      });
+
+      alert("Sample internships added!");
+    }
+
+    // Add internship
+    document.getElementById("addInternshipForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const company = document.getElementById("company").value;
+      const role = document.getElementById("role").value;
+      const location = document.getElementById("location").value;
+      const workType = document.getElementById("type").value;
+      const duration = document.getElementById("duration").value;
+      const description = document.getElementById("description").value;
+      const skills = document.getElementById("skills").value.split(',').map(skill => skill.trim());
+      const stipend = document.getElementById("stipend").value;
+      const eligibility = document.getElementById("eligibility").value;
+      const deadline = document.getElementById("deadline").value;
+      const applyLink = document.getElementById("applyLink").value;
+
+      await db.collection("opportunities").add({
+        type: "internship",
+        company,
+        role,
+        location,
+        workType,
+        duration,
+        description,
+        skills,
+        stipend,
+        eligibility,
+        deadline,
+        officialApplyLink: applyLink
+      });
+
+      e.target.reset();
+    });
+
+    // Render Internship Card
+    function renderInternshipCard(doc, container, isManageList = false) {
+      const data = doc.data();
+      const deadlineDate = new Date(data.deadline);
+      const formattedDeadline = deadlineDate.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+      const today = new Date();
+      const timeDiff = deadlineDate.getTime() - today.getTime();
+      const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+      const isDeadlineClose = daysDiff <= 7;
+
+      const card = document.createElement('div');
+      card.className = `internship-card ${isManageList ? 'manage-item' : ''}`;
+      card.setAttribute('data-type', data.workType || 'On-site');
+      
+      card.innerHTML = `
+        <div class="internship-content">
+          <span class="internship-type">${data.workType || 'On-site'}</span>
+          <h3 class="internship-title">${data.role}</h3>
+          <div class="internship-desc">
+            <p><strong>Company:</strong> ${data.company}</p>
+            <p><strong>Location:</strong> ${data.location}</p>
+          </div>
+          <div class="internship-details">
+            <p><strong>Description:</strong> ${data.description || 'No description available'}</p>
+            ${data.skills ? `
+              <p><strong>Skills Required:</strong></p>
+              <ul>
+                ${data.skills.map(skill => `<li>${skill}</li>`).join('')}
+              </ul>
+            ` : ''}
+            <p><strong>Stipend:</strong> ${data.stipend || 'Not specified'}</p>
+            <p><strong>Eligibility:</strong> ${data.eligibility || 'Not specified'}</p>
+          </div>
+          <div class="internship-meta">
+            <div class="internship-duration">
+              <i class="far fa-calendar-alt"></i> ${data.duration || 'Not specified'}
+            </div>
+            <div class="internship-location">
+              <i class="fas fa-map-marker-alt"></i> ${data.location.split(',')[0]}
+            </div>
+          </div>
+          <div class="internship-footer">
+            <div class="deadline ${isDeadlineClose ? 'deadline-close' : ''}">
+              <i class="far fa-clock"></i> ${formattedDeadline}
+            </div>
+            ${isManageList ? `
+              <button onclick="deleteInternship('${doc.id}')">Delete</button>
+            ` : `
+              <a href="${data.officialApplyLink}" target="_blank">
+                <button class="apply-btn">Apply Now <i class="fas fa-arrow-right"></i></button>
+              </a>
+            `}
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    }
+
+    // Faculty Manage List
+    db.collection("opportunities").where("type", "==", "internship")
+      .onSnapshot(snapshot => {
+        const manageList = document.getElementById("manageList");
+        manageList.innerHTML = "";
+        snapshot.forEach(doc => {
+          renderInternshipCard(doc, manageList, true);
+        });
+      });
+
+    async function deleteInternship(id) {
+      await db.collection("opportunities").doc(id).delete();
+    }
+
+    // Available Internships List
+    db.collection("opportunities").where("type", "==", "internship")
+      .onSnapshot(snapshot => {
+        const availableList = document.getElementById("availableList");
+        availableList.innerHTML = "";
+        snapshot.forEach(doc => {
+          renderInternshipCard(doc, availableList, false);
+        });
+      });
+
+    // Filter functionality
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const searchInput = document.querySelector('#searchInput');
+
+    function filterInternships() {
+      const searchText = searchInput.value.toLowerCase();
+      const activeFilter = document.querySelector('.filter-btn.active').getAttribute('data-filter');
+      
+      db.collection("opportunities").where("type", "==", "internship")
+        .get()
+        .then(snapshot => {
+          const availableList = document.getElementById("availableList");
+          const manageList = document.getElementById("manageList");
+          availableList.innerHTML = "";
+          manageList.innerHTML = "";
+          
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            const matchesSearch = 
+              data.company.toLowerCase().includes(searchText) ||
+              data.role.toLowerCase().includes(searchText) ||
+              data.location.toLowerCase().includes(searchText) ||
+              (data.description && data.description.toLowerCase().includes(searchText)) ||
+              (data.skills && data.skills.some(skill => skill.toLowerCase().includes(searchText)));
+            
+            const matchesFilter = activeFilter === 'all' || (data.workType || 'On-site') === activeFilter;
+            
+            if (matchesSearch && matchesFilter) {
+              renderInternshipCard(doc, availableList, false);
+              renderInternshipCard(doc, manageList, true);
+            }
+          });
+        });
+    }
+
+    filterButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        filterButtons.forEach(btn => btn.classList.remove('active'));
+        this.classList.add('active');
+        filterInternships();
+      });
+    });
+
+    searchInput.addEventListener('input', filterInternships);
+  </script>
+</body>
+</html>

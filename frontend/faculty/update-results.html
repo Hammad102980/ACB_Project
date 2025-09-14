@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty – Update Results</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+  <style>
+    /* Variables - Modern theme */
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --secondary: #1f2937;
+      --accent: #6366f1;
+      --light: #fafafa;
+      --gray: #6b7280;
+      --dark: #111827;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 10px 15px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 20px 25px rgba(0, 0, 0, 0.12);
+      --transition: all 0.3s ease;
+      --gradient: linear-gradient(45deg, #3b82f6, #8b5cf6, #ec4899);
+    }
+
+    /* Reset */
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box;
+    }
+    
+    body { 
+      font-family: 'Manrope', sans-serif; 
+      color: var(--secondary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      width: 100%;
+      position: relative;
+    }
+
+    /* Aurora Dream Corner Whispers Background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: 
+        radial-gradient(ellipse 85% 65% at 8% 8%, rgba(175, 109, 255, 0.42), transparent 60%),
+        radial-gradient(ellipse 75% 60% at 75% 35%, rgba(255, 235, 170, 0.55), transparent 62%),
+        radial-gradient(ellipse 70% 60% at 15% 80%, rgba(255, 100, 180, 0.40), transparent 62%),
+        radial-gradient(ellipse 70% 60% at 92% 92%, rgba(120, 190, 255, 0.45), transparent 62%),
+        linear-gradient(180deg, #f7eaff 0%, #fde2ea 100%);
+    }
+
+    /* Particle Animation Canvas */
+    #particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Lora', serif;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--secondary);
+    }
+
+    /* Container */
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px; 
+    }
+
+    /* Header */
+    header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      animation: slideDown 0.5s ease forwards;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      transition: var(--transition);
+    }
+    
+    header.scrolled {
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    @keyframes slideDown {
+      from { transform: translateY(-100%); }
+      to { transform: translateY(0); }
+    }
+    
+    .logo { 
+      font-size: 1.8rem; 
+      font-weight: 800; 
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    
+    .logo i {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    
+    nav ul { 
+      list-style: none; 
+      display: flex; 
+      gap: 28px; 
+    }
+    
+    nav a { 
+      font-weight: 500; 
+      color: var(--secondary);
+      text-decoration: none;
+      position: relative;
+      padding: 6px 0;
+      transition: var(--transition);
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    nav a:hover { 
+      color: var(--primary); 
+      transform: scale(1.05);
+    }
+    
+    nav a:after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--primary);
+      transition: var(--transition);
+    }
+    
+    nav a:hover:after {
+      width: 100%;
+    }
+    
+    .auth { 
+      display: flex; 
+      gap: 12px; 
+    }
+    
+    .auth button {
+      padding: 10px 20px; 
+      border-radius: 8px; 
+      font-weight: 600; 
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: var(--transition);
+      border: none;
+      cursor: pointer;
+      font-family: 'Manrope', sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .sign-up { 
+      background: var(--primary); 
+      color: #fff; 
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .sign-up:hover { 
+      background: var(--primary-dark); 
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .auth button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--gradient);
+      transition: left 0.5s ease;
+      z-index: -1;
+    }
+
+    .auth button:hover::before {
+      left: 0;
+    }
+
+    /* Page Header with Parallax */
+    .page-header {
+      text-align: center;
+      padding: 100px 0 60px;
+      margin-bottom: 40px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+      backdrop-filter: blur(5px);
+    }
+    
+    .page-header h1 {
+      font-size: 2.8rem;
+      margin-bottom: 16px;
+      animation: fadeInUp 0.8s ease;
+    }
+    
+    .page-header p {
+      font-size: 1.2rem;
+      color: var(--gray);
+      max-width: 600px;
+      margin: 0 auto;
+      animation: fadeInUp 0.8s 0.2s ease both;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Form Styling */
+    .form-container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      margin-bottom: 40px;
+      animation: fadeIn 0.8s ease;
+    }
+    
+    #resultForm {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group.full-width {
+      grid-column: span 2;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 14px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: 'Manrope', sans-serif;
+      transition: var(--transition);
+      background: rgba(255, 255, 255, 0.9);
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    
+    .form-group textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    
+    .form-actions {
+      grid-column: span 2;
+      display: flex;
+      justify-content: flex-end;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    
+    .btn {
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'Manrope', sans-serif;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .btn-secondary {
+      background: var(--gray);
+      color: #fff;
+    }
+    
+    .btn-secondary:hover {
+      background: #4b5563;
+      transform: translateY(-2px);
+    }
+
+    /* Results Table */
+    .results-container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      margin-bottom: 60px;
+      animation: fadeIn 0.8s ease;
+    }
+    
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .search-box {
+      position: relative;
+      max-width: 300px;
+    }
+    
+    .search-box input {
+      width: 100%;
+      padding: 12px 20px 12px 45px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: 'Manrope', sans-serif;
+      transition: var(--transition);
+      background: rgba(255, 255, 255, 0.9);
+    }
+    
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    
+    .search-box i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray);
+    }
+    
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    
+    .results-table th,
+    .results-table td {
+      padding: 16px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .results-table th {
+      background: rgba(59, 130, 246, 0.1);
+      font-weight: 600;
+      color: var(--secondary);
+      cursor: pointer;
+    }
+    
+    .results-table th:hover {
+      background: rgba(59, 130, 246, 0.2);
+    }
+    
+    .results-table tr:nth-child(even) {
+      background: rgba(59, 130, 246, 0.03);
+    }
+    
+    .results-table tr:hover {
+      background: rgba(59, 130, 246, 0.05);
+    }
+    
+    .result-status {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+    
+    .status-pending {
+      background: rgba(245, 158, 11, 0.1);
+      color: #f59e0b;
+    }
+    
+    .status-approved {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+    }
+    
+    .status-rejected {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    
+    .btn-icon {
+      padding: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+    }
+    
+    .btn-edit {
+      background: rgba(59, 130, 246, 0.1);
+      color: var(--primary);
+    }
+    
+    .btn-edit:hover {
+      background: rgba(59, 130, 246, 0.2);
+    }
+    
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+    }
+    
+    .btn-delete:hover {
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    /* Footer */
+    footer {
+      background: rgba(17, 24, 39, 0.95);
+      color: #fff;
+      padding: 60px 0 30px;
+      margin-top: 60px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .footer-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+    
+    .footer-column h3 {
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+      color: #fff;
+      position: relative;
+      padding-bottom: 10px;
+      font-family: 'Lora', serif;
+    }
+    
+    .footer-column h3:after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 40px;
+      height: 3px;
+      background: var(--primary);
+    }
+    
+    .footer-column p {
+      color: #d1d5db;
+      margin-bottom: 20px;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .footer-links {
+      list-style: none;
+    }
+    
+    .footer-links li {
+      margin-bottom: 12px;
+    }
+    
+    .footer-links a {
+      color: #d1d5db;
+      text-decoration: none;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .footer-links a:hover {
+      color: var(--primary);
+      transform: translateX(5px);
+    }
+    
+    .social-links {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    
+    .social-links a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      transition: var(--transition);
+    }
+    
+    .social-links a:hover {
+      background: var(--primary);
+      transform: translateY(-3px);
+    }
+    
+    .footer-bottom {
+      text-align: center;
+      padding-top: 30px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: #9ca3af;
+      font-size: 0.9rem;
+      font-family: 'Manrope', sans-serif;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(5px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .modal-content {
+      background: #fff;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      width: 90%;
+      max-width: 500px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--gray);
+    }
+    
+    /* Responsive */
+    @media(max-width: 900px) {
+      #resultForm {
+        grid-template-columns: 1fr;
+      }
+      
+      .form-group.full-width {
+        grid-column: span 1;
+      }
+      
+      .form-actions {
+        grid-column: span 1;
+      }
+      
+      nav ul {
+        display: none;
+      }
+    }
+    
+    @media(max-width: 600px) {
+      .page-header {
+        padding: 80px 0 40px;
+      }
+      
+      .auth {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .results-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+      }
+      
+      .search-box {
+        max-width: 100%;
+      }
+      
+      .results-table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles"></canvas>
+
+  <!-- Header -->
+  <header>
+    <a href="../index.html" class="logo"><i class="fas fa-code"></i>ACB</a>
+    <nav>
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="internships.html">Internships</a></li>
+        <li><a href="placements.html">Placements</a></li>
+        <li><a href="update-results.html">Update Results</a></li>
+      </ul>
+    </nav>
+    <div class="auth">
+      <button id="logoutBtn" class="sign-up">Logout</button>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <section class="page-header">
+    <div class="container">
+      <h1>Faculty – Update Results</h1>
+      <p>Manage and update student application results and feedback</p>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Results Form -->
+    <section class="form-container">
+      <h2>Update Student Result</h2>
+      <form id="resultForm">
+        <div class="form-group">
+          <label for="studentEmail">Student Email</label>
+          <input type="email" id="studentEmail" placeholder="student@example.com" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="studentName">Student Name</label>
+          <input type="text" id="studentName" placeholder="John Doe" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="applicationType">Application Type</label>
+          <select id="applicationType" required>
+            <option value="">Select type</option>
+            <option value="internship">Internship</option>
+            <option value="placement">Placement</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="company">Company</label>
+          <input type="text" id="company" placeholder="Company name" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="position">Position</label>
+          <input type="text" id="position" placeholder="Position applied for" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="status">Status</label>
+          <select id="status" required>
+            <option value="">Select status</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        
+        <div class="form-group full-width">
+          <label for="result">Result Details / Feedback</label>
+          <textarea id="result" placeholder="Enter result details or feedback for the student..." required></textarea>
+        </div>
+        
+        <div class="form-actions">
+          <button type="reset" class="btn btn-secondary">
+            <i class="fas fa-redo"></i> Reset
+          </button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-check-circle"></i> Update Result
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Results Table -->
+    <section class="results-container">
+      <div class="results-header">
+        <h2>Student Results</h2>
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchResults" placeholder="Search results...">
+        </div>
+      </div>
+      
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th data-sort="email">Student Email <i class="fas fa-sort"></i></th>
+            <th data-sort="name">Name <i class="fas fa-sort"></i></th>
+            <th data-sort="type">Type <i class="fas fa-sort"></i></th>
+            <th data-sort="company">Company <i class="fas fa-sort"></i></th>
+            <th data-sort="position">Position <i class="fas fa-sort"></i></th>
+            <th data-sort="status">Status <i class="fas fa-sort"></i></th>
+            <th data-sort="date">Date <i class="fas fa-sort"></i></th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="resultsTableBody">
+          <!-- Results will be populated here -->
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- Footer -->
+    <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-column">
+          <h3>ACB</h3>
+          <p>Connecting talented developers with amazing opportunities around the world.</p>
+          <div class="social-links">
+            <a href="https://www.facebook.com"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://www.x.com"><i class="fab fa-x"></i></a>
+            <a href="https://www.linkedin.com"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://www.instagram.com"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+        <div class="footer-column">
+          <h3>Quick Links</h3>
+          <ul class="footer-links">
+            <li><a href="../index.html"><i class="fas fa-chevron-right"></i> Home</a></li>
+            <li><a href="../student/internships.html"><i class="fas fa-chevron-right"></i> Internships</a></li>
+            <li><a href="../student/placements.html"><i class="fas fa-chevron-right"></i> Placements</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Resources</h3>
+          <ul class="footer-links">
+            <li><a href="https://www.scribd.com/doc/36540419/HR-EMail-IDs-of-Top-500-Indian-Companies "><i class="fas fa-chevron-right"></i>HR mails</a></li>
+            <li><a href="https://www.udemy.com/course/mulesoft-interview-question-and-answers/?utm_source=bing&utm_medium=udemyads&utm_campaign=BG-Search_DSA_Beta_Prof_la.EN_cc.India&campaigntype=Search&portfolio=Bing-India&language=EN&product=Course&test=&audience=DSA&topic=&priority=Beta&utm_content=deal4584&utm_term=_._ag_1327112923136029_._ad__._kw_IT+en_._de_c_._dm__._pl__._ti_dat-2334744222699522%3Aloc-90_._li_116072_._pd__._&matchtype=b&msclkid=b84b17238320136919217fe5227af41e&couponCode=PMNVD2025"><i class="fas fa-chevron-right"></i> Interview Prep</a></li>
+            
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Contact Us</h3>
+          <ul class="footer-links">
+            <li><a href="https://www.navodayaengineering.edu.in"><i class="fas fa-map-marker-alt"></i> Navodaya Institute of Technology, Raichur</a></li>
+            <li><a href="tel:+917892521436"><i class="fas fa-phone"></i> +91 78925 24136</a></li>
+            <li><a href="mailto:hh8325645@gmail.com"><i class="fas fa-envelope"></i> hh8325645@gmail.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 ACB. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Edit Result</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <form id="editForm">
+        <input type="hidden" id="editId">
+        <div class="form-group">
+          <label for="editStatus">Status</label>
+          <select id="editStatus" required>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="editResult">Result Details</label>
+          <textarea id="editResult" required></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="cancelEdit">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Particle Animation
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particlesArray = [];
+    const numberOfParticles = 50;
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 5 + 1;
+        this.speedX = Math.random() * 0.5 - 0.25;
+        this.speedY = Math.random() * 0.5 - 0.25;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.size > 0.2) this.size -= 0.01;
+      }
+      draw() {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      for (let i = 0; i < numberOfParticles; i++) {
+        particlesArray.push(new Particle());
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particlesArray.length; i++) {
+        particlesArray[i].update();
+        particlesArray[i].draw();
+        if (particlesArray[i].size <= 0.2) {
+          particlesArray.splice(i, 1);
+          i--;
+          particlesArray.push(new Particle());
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    initParticles();
+    animateParticles();
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    // Sticky Header Shadow
+    window.addEventListener('scroll', () => {
+      const header = document.querySelector('header');
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyBFrToouJLIFqv0LhwdLWnW7Qd_Er4nXzs",
+      authDomain: "intership-tracker-129.firebaseapp.com",
+      projectId: "intership-tracker-129",
+      storageBucket: "intership-tracker-129.firebasestorage.app",
+      messagingSenderId: "516905520113",
+      appId: "1:516905520113:web:7f7b03bf09fe7cd4799250",
+      measurementId: "G-2B406K68Y9"
+    };
+    
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // Logout function
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      auth.signOut().then(() => {
+        alert("Logged out successfully!");
+        window.location.href = "../index.html";
+      }).catch(err => {
+        console.error(err);
+        alert("Logout failed: " + err.message);
+      });
+    });
+
+    // Auth check
+    auth.onAuthStateChanged(user => {
+      if (!user) {
+        window.location.href = "../index.html"; // redirect if not logged in
+        return;
+      }
+      // Load results if user is authenticated
+      loadResults();
+    });
+
+    // Form submission
+    document.getElementById("resultForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      const studentEmail = document.getElementById("studentEmail").value;
+      const studentName = document.getElementById("studentName").value;
+      const applicationType = document.getElementById("applicationType").value;
+      const company = document.getElementById("company").value;
+      const position = document.getElementById("position").value;
+      const status = document.getElementById("status").value;
+      const result = document.getElementById("result").value;
+      
+      try {
+        await db.collection("results").add({
+          studentEmail,
+          studentName,
+          applicationType,
+          company,
+          position,
+          status,
+          result,
+          updatedAt: new Date()
+        });
+        
+        alert("Result updated successfully!");
+        e.target.reset();
+        loadResults(); // Reload the results table
+      } catch (err) {
+        console.error("Error adding result: ", err);
+        alert("Error updating result: " + err.message);
+      }
+    });
+
+    // Load results from Firestore
+    function loadResults() {
+      const resultsTableBody = document.getElementById("resultsTableBody");
+      resultsTableBody.innerHTML = "<tr><td colspan='8' style='text-align: center; padding: 20px;'>Loading results...</td></tr>";
+      
+      db.collection("results").orderBy("updatedAt", "desc").get()
+        .then((querySnapshot) => {
+          resultsTableBody.innerHTML = "";
+          
+          if (querySnapshot.empty) {
+            resultsTableBody.innerHTML = "<tr><td colspan='8' style='text-align: center; padding: 20px;'>No results found</td></tr>";
+            return;
+          }
+          
+          querySnapshot.forEach((doc) => {
+            const data = doc.data();
+            const row = document.createElement("tr");
+            
+            // Format date
+            const date = data.updatedAt.toDate();
+            const formattedDate = date.toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric'
+            });
+            
+            // Status badge
+            let statusClass = "status-pending";
+            if (data.status === "approved") statusClass = "status-approved";
+            if (data.status === "rejected") statusClass = "status-rejected";
+            
+            row.innerHTML = `
+              <td>${data.studentEmail}</td>
+              <td>${data.studentName}</td>
+              <td>${data.applicationType}</td>
+              <td>${data.company}</td>
+              <td>${data.position}</td>
+              <td><span class="result-status ${statusClass}">${data.status}</span></td>
+              <td>${formattedDate}</td>
+              <td class="action-buttons">
+                <button class="btn-icon btn-edit" data-id="${doc.id}">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn-icon btn-delete" data-id="${doc.id}">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </td>
+            `;
+            
+            resultsTableBody.appendChild(row);
+          });
+          
+          // Add event listeners to action buttons
+          document.querySelectorAll('.btn-edit').forEach(button => {
+            button.addEventListener('click', (e) => {
+              const id = e.currentTarget.getAttribute('data-id');
+              openEditModal(id);
+            });
+          });
+          
+          document.querySelectorAll('.btn-delete').forEach(button => {
+            button.addEventListener('click', (e) => {
+              const id = e.currentTarget.getAttribute('data-id');
+              deleteResult(id);
+            });
+          });
+        })
+        .catch((error) => {
+          console.error("Error getting results: ", error);
+          resultsTableBody.innerHTML = "<tr><td colspan='8' style='text-align: center; padding: 20px; color: #ef4444;'>Error loading results</td></tr>";
+        });
+    }
+
+    // Open edit modal
+    function openEditModal(id) {
+      db.collection("results").doc(id).get()
+        .then((doc) => {
+          if (doc.exists) {
+            const data = doc.data();
+            document.getElementById("editId").value = id;
+            document.getElementById("editStatus").value = data.status;
+            document.getElementById("editResult").value = data.result;
+            
+            // Show modal
+            document.getElementById("editModal").style.display = "flex";
+          }
+        })
+        .catch((error) => {
+          console.error("Error getting document:", error);
+        });
+    }
+
+    // Close edit modal
+    document.querySelector(".modal-close").addEventListener("click", () => {
+      document.getElementById("editModal").style.display = "none";
+    });
+    
+    document.getElementById("cancelEdit").addEventListener("click", () => {
+      document.getElementById("editModal").style.display = "none";
+    });
+
+    // Edit form submission
+    document.getElementById("editForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      const id = document.getElementById("editId").value;
+      const status = document.getElementById("editStatus").value;
+      const result = document.getElementById("editResult").value;
+      
+      try {
+        await db.collection("results").doc(id).update({
+          status,
+          result,
+          updatedAt: new Date()
+        });
+        
+        alert("Result updated successfully!");
+        document.getElementById("editModal").style.display = "none";
+        loadResults(); // Reload the results table
+      } catch (err) {
+        console.error("Error updating result: ", err);
+        alert("Error updating result: " + err.message);
+      }
+    });
+
+    // Delete result
+    function deleteResult(id) {
+      if (confirm("Are you sure you want to delete this result?")) {
+        db.collection("results").doc(id).delete()
+          .then(() => {
+            alert("Result deleted successfully!");
+            loadResults(); // Reload the results table
+          })
+          .catch((error) => {
+            console.error("Error deleting result: ", error);
+            alert("Error deleting result: " + error.message);
+          });
+      }
+    }
+
+    // Search functionality
+    document.getElementById("searchResults").addEventListener("input", (e) => {
+      const searchTerm = e.target.value.toLowerCase();
+      const rows = document.querySelectorAll("#resultsTableBody tr");
+      
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(searchTerm) ? "" : "none";
+      });
+    });
+
+    // Table sorting
+    document.querySelectorAll(".results-table th").forEach(header => {
+      header.addEventListener("click", () => {
+        const column = header.getAttribute("data-sort");
+        // Implement sorting logic here
+        alert(`Sorting by ${column} would be implemented here`);
+      });
+    });
+  </script>
+</body>
+</html>
